@@ -10,7 +10,7 @@ body{margin:0;color-scheme:dark;background:var(--bg);color:var(--ink);font:16px/
 button,input,select,textarea{font:inherit;color:inherit}
 input,select,textarea{width:100%;min-height:46px;padding:10px 13px;background:var(--field);border:1px solid var(--line);border-radius:10px;transition:border-color .15s}
 input:hover,select:hover,textarea:hover{border-color:#8a5a67}
-textarea{min-height:88px;resize:vertical}
+textarea{min-height:88px;resize:vertical}#f-cpts{min-height:230px}
 :focus-visible{outline:2px solid var(--acc);outline-offset:2px}
 button{min-height:46px;padding:10px 18px;border:1px solid var(--line);border-radius:10px;background:transparent;cursor:pointer;transition:background .15s,transform .1s}
 button:hover{background:var(--field)}button:active{transform:translateY(1px)}
@@ -26,7 +26,7 @@ header svg{position:absolute;right:max(22vw,0px);top:-14px;width:min(40vw,340px)
 #cab b{display:block;font-weight:600;line-height:1.2}#cab small{color:var(--mute);font-size:13px}
 h1{position:relative;margin:0;font:400 clamp(32px,4.6vw,54px)/1.08 Prata,Georgia,serif;max-width:12em}
 #tabs{position:relative;display:flex;gap:4px;margin-top:44px;margin-right:270px;overflow-x:auto;scrollbar-width:none}
-#tabs button{flex:none;border:0;border-radius:12px 12px 0 0;color:#f3d9dc}
+#tabs button{flex:none;padding:10px 14px;border:0;border-radius:12px 12px 0 0;color:#f3d9dc}
 #tabs button:hover{background:#ffffff14}
 #tabs [aria-selected=true],#tabs [aria-selected=true]:hover{background:var(--bg);color:var(--ink);font-weight:600}
 #docs{display:flex;flex-wrap:wrap;gap:8px;padding:22px max(4vw,16px)}
@@ -52,6 +52,7 @@ h1{position:relative;margin:0;font:400 clamp(32px,4.6vw,54px)/1.08 Prata,Georgia
 <p id="lock"></p>
 <style>
 .chips{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.chips button{min-height:36px;padding:5px 12px;font-size:14px;border-radius:99px;color:var(--ink)}
+#mine p{margin:10px 0 0;font-size:14px;color:var(--mute)}#mine span{display:flex}#mine span button:first-child{border-radius:99px 0 0 99px;border-right:0;overflow-wrap:anywhere}#mine span button:last-child{border-radius:0 99px 99px 0}#keep{border-color:var(--acc)}#view a{color:inherit}
 .multi{grid-column:1/-1;border:0;margin:0;padding:0}.multi legend{padding:0 0 6px;font-size:14px;color:var(--mute)}
 .ck{display:flex;gap:10px;align-items:flex-start;padding:8px 0;color:var(--ink);font-size:15px;cursor:pointer}.ck input{flex:none;width:20px;min-height:20px;height:20px;margin:1px 0 0;accent-color:var(--acc)}
 dialog{width:min(620px,calc(100vw - 24px));max-height:calc(100vh - 24px);overflow-y:auto;border:1px solid var(--line);border-radius:20px;background:var(--pane);color:var(--ink);padding:26px}
@@ -65,7 +66,7 @@ main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.12fr);gap:24px;
 .card{background:var(--pane);border-radius:18px;padding:24px}
 h2{margin:0 0 16px;font:400 26px/1.2 Prata,Georgia,serif}h3{margin:26px 0 12px;font-size:17px;font-weight:600}
 .g>div>input,.g>div>select,.g>div>textarea{margin-top:5px}.g{display:grid;align-items:start;grid-template-columns:1fr 1fr;gap:14px}.g .w{grid-column:1/-1}
-.hint{list-style:none;margin:16px 0 0;padding:0}.hint li{padding:9px 14px;margin-top:6px;border-radius:10px;background:var(--field);font-size:15px}.hint .e{background:#4b2b08;color:#ffd596}
+.hint{list-style:none;margin:0;padding:0}.hint li{padding:9px 14px;margin-top:6px;border-radius:10px;background:var(--field);font-size:15px}.hint .e{background:#4b2b08;color:#ffd596}
 .rules{margin:0;padding-left:20px;font-size:15px;color:var(--mute)}.rules li{margin:6px 0}
 .out{position:sticky;top:16px}
 .act{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
@@ -85,7 +86,7 @@ footer{padding:0 max(4vw,16px) 32px;color:var(--mute);font-size:14px}
 <section class="card">
 <h2 id="name"></h2>
 <div class="g" id="flds"></div>
-<ul class="hint" id="hint" aria-live="polite"></ul>
+<div id="mine"></div>
 <h3>Реквизиты</h3><div class="g" id="me"></div>
 <h3>Важно по закону</h3><ul class="rules" id="rules"></ul>
 </section>
@@ -179,6 +180,15 @@ const FIELDS = {
   ep: ['Деяние (эпизод)', 'ДЕЯНИЕ, ДАТА И ВРЕМЯ', 'area'],
   exia: ['Орган исполнения', 'Прокуратура штата Сан-Андреас', ['Прокуратура штата Сан-Андреас','FIB','USSS','USMS']],
   dur: ['Срок действия', 'СРОК ДЕЙСТВИЯ'],
+  ctype: ['Вид документа', ''],
+  cword: ['Слово перед пунктами', ''],
+  chead: ['О чём документ', 'О ЧЁМ ДОКУМЕНТ'],
+  cto: ['Кому направлено, если нужно', ''],
+  claw: ['Чем руководствуешься (статьи и законы)', 'СТАТЬИ И НАЗВАНИЯ ЗАКОНОВ', 'area'],
+  cfact: ['Что установлено, если нужно', '', 'area'],
+  cpts: ['Пункты: каждый с новой строки, номера появятся сами', 'ЧТО РЕШЕНО', 'area'],
+  cdue: ['Срок исполнения, если нужен', ''],
+  cend: ['Последняя строка курсивом', '', 'area'],
   court: ['Суд', 'СУД', ['Окружной суд','Верховный Суд']],
   acc: ['Счёт или способ удержания', 'со счёта организации', ['со счёта организации','из премиальных средств организации']]
 };
@@ -439,8 +449,14 @@ const T = [
     p:['Утвердить устав [B]{org}[/B] в представленной редакции. Прежняя редакция утрачивает силу.',
        '{R} опубликовать устав на портале штата в общедоступном месте (ст. 2.6 Закона о документообороте) и ознакомить с ним сотрудников.',
        'Последующие изменения направлять на утверждение в Офис Генерального прокурора.'],
-    pen:'', w:['Новый глава структуры подаёт устав в течение 72 часов (ТК 5.2).']}
+    pen:'', w:['Новый глава структуры подаёт устав в течение 72 часов (ТК 5.2).']},
+
+  // ───── Свой шаблон
+  {id:'own', g:'Свой шаблон', t:'Свой шаблон', cu:1, f:['ctype','cword','chead','cto','claw','cfact','cpts','cdue','cend'],
+    w:['Нужен обычный текст без вводной части и номеров — очисти поле «Слово перед пунктами».','Сайт сам ставит обязательные реквизиты: символику, заголовок, номер, дату, место, должность, имя и подпись (Закон о документообороте 2.4). Остальное меняй как нужно.','Проверь, что твоя должность даёт право на такое решение: свой шаблон полномочий не добавляет.','Арест, обыск и рейд оформляются только ордером.','В тексте работают BB-коды форума, например [B]жирный[/B] и [URL=\'https://…\']ссылка[/URL].']}
 ];
+// Начальные значения своего шаблона
+const OWN = {ctype:'Постановление', cword:'ПОСТАНОВИЛ', cend:'Постановление вступает в силу с момента публикации и может быть обжаловано в установленном законом порядке.'};
 
 const STYLE = {
   d: {img:'https://i.imgur.com/G7jiwje.png', foot:'https://i.imgur.com/y6cC35T.png', col:'rgb(169, 188, 214)'},
@@ -464,8 +480,7 @@ const level = v => v.io ? 6 : RANKS.indexOf(v.rank);
 const allowed = (t, l) => l >= (t.lv || 0) && l <= (t.max ?? 9);
 const WHO = {1: 'с должности Прокурор', 3: 'только ОГП', 4: 'Генпрокурор и заместители', 6: 'только Генпрокурор'};
 // Частые документы по выборке из 867 постановлений и 338 ордеров AS на форуме (ноябрь–декабрь 2026)
-const TOP = ['uk', 'as', 'ek', 'ak', 'cpy', 'cpn', 'cpg', 'jail', 'cancel', 'video', 'fire', 'raport'];
-const PICK = {uk: ['15.5','12.8','17.3','17.6','15.1','6.1','12.7.1'], as: ['17.7.1','15.5','16.12','15.1','17.6.1'], jail: ['15.5','15.1','12.8','12.7.1'], ek: ['2.5','5.7','5.2','2.8'], ak: ['10.1','6.10','6.8','6.6']};
+const TOP = ['uk', 'as', 'ek', 'ak', 'cpy', 'cpn', 'cpg', 'jail', 'cancel', 'video', 'fire', 'raport', 'own'];
 // Собирает BB-код. v — значения полей; пустые выводятся как {ЗАГЛУШКА}
 function build(t, v) {
   const ogp = t.lv > 2 || level(v) > 2, st = STYLE[ogp ? 'o' : 'd'];
@@ -473,7 +488,7 @@ function build(t, v) {
     const x = (k === 'rank' && v.io ? 'И. о. Генерального прокурора' : v[k] || '').trim();
     if (x) return k === 'sum' ? money(x) : k === 'hrs' ? x + (x === '144' ? ' часа' : x === '72' ? ' часа' : ' часов') : x;
     const base = {rank:'ДОЛЖНОСТЬ', me:'ИМЯ ФАМИЛИЯ ПРОКУРОРА', mail:'ПОЧТА@sa.gov', num:'НОМЕР', date:'ДАТА', sign:'ПОДПИСЬ'}[k];
-    if (['dept', 'case', 'ref', 'nox', 'cars', 'own'].includes(k)) return '';
+    if (['dept', 'case', 'ref', 'nox', 'cars', 'own', 'ctype', 'cword', 'cto', 'cfact', 'cdue', 'cend'].includes(k)) return '';
     if (k === 'hrs') return '{72–168} часов';
     return '{' + (base || FIELDS[k][1]) + '}';
   };
@@ -490,10 +505,20 @@ function build(t, v) {
   const pre = t.pre === 'PI' ? 'PI' : t.pre || (ogp ? 'OAG' : 'DJP');
   const L = [], fs = v.size === '5' ? 5 : 4, mark = x => '[CENTER][B][COLOR=' + st.col + ']' + x + '[/COLOR][/B][/CENTER]';
   // Название органа не повторяем: оно есть в шапке, вводной части и подписи. Times — из-за ровных цифр
-  const title = t.cp ? ['ОТВЕТ НА ЖАЛОБУ', '№ CP' + g('cpn').replace(/^\D*(?=\d)/, '')] : t.ct ? ['ОБВИНИТЕЛЬНОЕ ЗАКЛЮЧЕНИЕ', g('case') ? 'Дело № ' + g('case').replace(/^№\s*/, '') : ''] : [t.o ? 'ОРДЕР' : 'ПОСТАНОВЛЕНИЕ', '№ ' + pre + '-' + g('num').replace(/^\D*(?=\d)/, '')];
-  L.push('[TABLE]', '[TR]', '[TD][FONT=' + (v.font || FONTS[0]).toLowerCase() + '][SIZE=' + fs + '][CENTER][IMG]' + st.img + '[/IMG]', '', '[FONT=times new roman][SIZE=6][B][COLOR=' + st.col + ']' + title[0] + '[/COLOR][/B][/SIZE]' + (title[1] ? '\n[SIZE=5][COLOR=' + st.col + ']' + title[1] + '[/COLOR][/SIZE]' : '') + '[/FONT]' + (t.h ? '\n\n[I]' + t.h + '[/I]' : '') + '[/CENTER]', '');
+  const title = t.cp ? ['ОТВЕТ НА ЖАЛОБУ', '№ CP' + g('cpn').replace(/^\D*(?=\d)/, '')] : t.ct ? ['ОБВИНИТЕЛЬНОЕ ЗАКЛЮЧЕНИЕ', g('case') ? 'Дело № ' + g('case').replace(/^№\s*/, '') : ''] : [t.o ? 'ОРДЕР' : t.cu ? (g('ctype') || 'ДОКУМЕНТ').toUpperCase() : 'ПОСТАНОВЛЕНИЕ', '№ ' + pre + '-' + g('num').replace(/^\D*(?=\d)/, '')];
+  L.push('[TABLE]', '[TR]', '[TD][FONT=' + (v.font || FONTS[0]).toLowerCase() + '][SIZE=' + fs + '][CENTER][IMG]' + st.img + '[/IMG]', '', '[FONT=times new roman][SIZE=6][B][COLOR=' + st.col + ']' + title[0] + '[/COLOR][/B][/SIZE]' + (title[1] ? '\n[SIZE=5][COLOR=' + st.col + ']' + title[1] + '[/COLOR][/SIZE]' : '') + '[/FONT]' + (t.h || t.cu ? '\n\n[I]' + (t.cu ? g('chead') : t.h) + '[/I]' : '') + '[/CENTER]', '');
   let J = [];
   if (t.cp) J = t.p.map(sub).filter(Boolean);
+  else if (t.cu) {
+    const w = g('cword').replace(/:$/, '').toUpperCase(), pts = g('cpts').split('\n').map(x => x.trim()).filter(Boolean);
+    if (g('cto')) J.push('[B]Направлено:[/B] ' + g('cto'));
+    if (w) J.push('[B]' + g('rank') + ' ' + g('me') + '[/B], руководствуясь ' + g('claw').replace(/[,.;]$/, '') + ',', mark((g('cfact') ? 'УСТАНОВИЛ' : w) + ':'));
+    if (g('cfact')) J.push(g('cfact'), ...(w ? [mark(w + ':')] : []));
+    let n = 0;
+    J.push(...pts.map(x => !w || x.startsWith('[CENTER]') ? x : ++n + '. ' + x.replace(/^\d+[.)]\s+/, '')));
+    if (g('cdue')) J.push('[B]Срок исполнения — ' + g('cdue').replace(/\.$/, '') + '.[/B]');
+    if (g('cend')) J.push('[I]' + g('cend') + '[/I]');
+  }
   else if (t.ct) {
     J.push('[B]В ' + g('court') + ' штата Сан-Андреас[/B]',
       '[B]I. Стороны[/B]\nПредставитель штата: ' + g('rank') + ' ' + g('me') + ', почта: ' + g('mail') + '\nОбвиняемый: ' + g('who') + ', номер ID-карты: ' + g('pass') + '\nМесто работы: ' + g('org') + '\nСтатьи обвинения: ' + g('art') + ' Уголовного кодекса',
@@ -543,15 +568,15 @@ function check(t, v) {
       if (s === 4) return r.push(['Ст. ' + a + ' (****): штраф не предусмотрен', 1]);
       lo += UKR[s][0]; hi += UKR[s][1]; r.push(['Ст. ' + a + ' (' + ('*'.repeat(s) || 'без пометки') + '): от ' + k(UKR[s][0]) + ' до ' + k(UKR[s][1])]); });
     if (t.id === 'uk' && hi && arts.length > 1) r.push(['Вместе: от ' + k(lo) + ' до ' + k(hi)]);
-    if (t.id === 'uk' && sum && hi && (sum < lo || sum > hi)) r.push(['Сумма ' + k(sum) + ' вне пределов ст. 4.15', 1]);
+    if (t.id === 'uk' && sum && hi && (sum < lo || sum > hi)) r.push(['Сумма ' + k(sum) + ' вне пределов ст. 4.15', 1, 'sum']);
     if (t.id === 'jail' && mx >= 0) r.push(['Запрет на госслужбу: ' + UKBAN[mx]]);
   }
   if (t.id === 'ak') { let hi = 0;
     arts.forEach(a => { if (!AK[a]) return r.push(['Статьи ' + a + ' нет в действующем АК', 1]); hi += AK[a]; r.push(['Ст. ' + a + ': до ' + k(AK[a])]); });
-    if (sum && hi && sum > hi) r.push(['Сумма ' + k(sum) + ' больше максимума ' + k(hi), 1]); }
-  if (t.id === 'ek' && sum && (sum < 2000 || sum > 15000 * Math.max(1, arts.length))) r.push(['По ЭК 6.1 штраф от $2.000 до $15.000 за нарушение', 1]);
-  if (t.id === 'orgf' && sum > 300000) r.push(['Максимум $300.000', 1]);
-  if (t.id === 'rep' && v.dd && (+v.dd < 7 || +v.dd > 21)) r.push(['Срок выговора от 7 до 21 дня', 1]);
+    if (sum && hi && sum > hi) r.push(['Сумма ' + k(sum) + ' больше максимума ' + k(hi), 1, 'sum']); }
+  if (t.id === 'ek' && sum && (sum < 2000 || sum > 15000 * Math.max(1, arts.length))) r.push(['По ЭК 6.1 штраф от $2.000 до $15.000 за нарушение', 1, 'sum']);
+  if (t.id === 'orgf' && sum > 300000) r.push(['Максимум $300.000', 1, 'sum']);
+  if (t.id === 'rep' && v.dd && (+v.dd < 7 || +v.dd > 21)) r.push(['Срок выговора от 7 до 21 дня', 1, 'dd']);
   return r;
 }
 
@@ -564,15 +589,15 @@ const today=()=>new Date().toLocaleDateString('ru-RU',{day:'numeric',month:'long
 const ck={get(){try{const m=document.cookie.match(/(?:^|; )mprof=([^;]*)/);if(m)return JSON.parse(decodeURIComponent(m[1]))}catch(e){}try{return JSON.parse(localStorage.getItem('mprof')||localStorage.getItem('mirror-me')||'null')}catch(e){return null}},
  set(p){const x=JSON.stringify(p);try{document.cookie='mprof='+encodeURIComponent(x)+';path=/;max-age=31536000;samesite=lax'+(location.protocol==='https:'?';secure':'')}catch(e){}try{localStorage.setItem('mprof',x)}catch(e){}},
  del(){try{document.cookie='mprof=;path=/;max-age=0'}catch(e){}try{localStorage.removeItem('mprof');localStorage.removeItem('mirror-me')}catch(e){}}};
-let S={id:'uk',g:'Частые',v:{date:today(),hrs:'72'}};
+let S={id:'uk',g:'Частые',v:{...OWN,date:today(),hrs:'72'}};
 const lvl=()=>Math.max(0,level(S.v)),can=t=>allowed(t,lvl()),top=()=>TOP.map(i=>T.find(t=>t.id===i)).filter(can);
 const cur=()=>T.find(t=>t.id===S.id&&can(t))||top()[0],bad=new Set();
 const inG=g=>g==='Частые'?top():T.filter(t=>t.g===g&&can(t)),groups=()=>['Частые',...new Set(T.filter(can).map(t=>t.g))];
+const HK=['art','sum','dd'];
 const fld=(k,l,ty,opts)=>{const id='f-'+k,v=S.v[k]||'';
  if(ty==='multi'){const on=v.split('\n');return `<fieldset class="multi"><legend>${esc(l)}</legend>${opts.map((o,i)=>`<label class="ck"><input type="checkbox" id="${id}-${i}" data-m="${k}" value="${esc(o)}"${on.includes(o)?' checked':''}>${esc(o)}</label>`).join('')}</fieldset>`}
  const c=Array.isArray(ty)?`<select id="${id}" data-k="${k}"><option value="">Выбери</option>${ty.map(o=>`<option${o===v?' selected':''}>${esc(o)}</option>`).join('')}</select>`:ty==='area'?`<textarea id="${id}" data-k="${k}">${esc(v)}</textarea>`:`<input id="${id}" data-k="${k}" value="${esc(v)}"${ty==='num'?' inputmode="numeric"':''} autocomplete="off">`;
- const pk=k==='art'&&PICK[S.id]?`<div class="chips">${PICK[S.id].map(a=>`<button type="button" data-a="${a}">${a}</button>`).join('')}</div>`:'';
- return `<div class="${pk||ty==='area'||(Array.isArray(ty)&&k!=='src'&&ty.some(o=>o.length>24))?'w':''}"><label for="${id}">${esc(l)}</label>${c}${pk}</div>`};
+ return `<div class="${k==='art'||k==='chead'||ty==='area'||(Array.isArray(ty)&&k!=='src'&&ty.some(o=>o.length>24))?'w':''}"><label for="${id}">${esc(l)}</label>${c}${HK.includes(k)?`<ul class="hint" id="h-${k}" aria-live="polite"></ul>`:''}</div>`};
 const box=u=>`<span class="img">${/G7jiwje|cGVEGRk/.test(u)?'Шапка с гербом':/y6cC35T|r0XWp3s/.test(u)?'Нижняя плашка':'Картинка подписи'}</span>`;
 const PX={4:15,5:18,6:22};
 function html(bb){
@@ -584,12 +609,13 @@ function html(bb){
  .replace(/\[IMG(?: width=&?"(\d+)px"|)\](.*?)\[\/IMG\]/g,(m,w,u)=>/^https:\/\/[^\s"&]+$/.test(u)&&!bad.has(u)?`<img src="${u}" alt=""${w?` style="width:${w}px"`:''} referrerpolicy="no-referrer">`:box(u))
  .replace(/\[COLOR=(rgb\([\d, ]+\))\]/g,'<span style="color:$1">').replace(/\[\/COLOR\]/g,'</span>')
  .replace(/\[SPOILER="([^\]"]*)"\]/g,'<span class="sp"><b>Спойлер: $1</b>\n').replace(/\[\/SPOILER\]/g,'</span>')
- .replace(/\[(\/?)(B|I)\]/g,(m,a,b)=>`<${a}${b.toLowerCase()}>`)
+ .replace(/\[URL=(?:&#39;|")?(https?:\/\/[^\s\]"]+?)(?:&#39;|")?\]/g,'<a href="$1" target="_blank" rel="noopener">').replace(/\[\/URL\]/g,'</a>')
+ .replace(/\[(\/?)(B|I|U|S)\]/g,(m,a,b)=>`<${a}${b.toLowerCase()}>`)
  .replace(/\[(CENTER|RIGHT|JUSTIFY)\]/g,(m,a)=>`<div style="text-align:${a.toLowerCase()}">`).replace(/\[\/(CENTER|RIGHT|JUSTIFY)\]\n?/g,'</div>')
  .replace(/\{([^{}]+)\}/g,'<mark>$1</mark>').trim()}
 $('view').addEventListener('error',e=>{const i=e.target;if(i.tagName==='IMG'){const u=i.getAttribute('src');bad.add(u);i.outerHTML=box(u)}},true);
 function out(){const t=cur(),bb=build(t,S.v);$('view').innerHTML=html(bb);$('code').value=bb;
- $('hint').innerHTML=check(t,S.v).map(([x,e])=>`<li class="${e?'e':''}">${esc(x)}</li>`).join('')}
+ const ch=check(t,S.v);for(const k of HK){const u=$('h-'+k);if(u)u.innerHTML=ch.filter(c=>(c[2]||'art')===k).map(([x,e])=>`<li class="${e?'e':''}">${esc(x)}</li>`).join('')}}
 function draw(){const t=cur();S.id=t.id;const gs=groups();if(!gs.includes(S.g)||!inG(S.g).includes(t))S.g=t.g;
  $('tabs').innerHTML=gs.map(g=>`<button role="tab" data-g="${g}" aria-selected="${g===S.g}">${g}</button>`).join('');
  $('docs').innerHTML=inG(S.g).map(x=>`<button data-id="${x.id}" aria-current="${x.id===t.id}">${S.g==='Частые'&&x.cp?'Жалоба: '+x.t.toLowerCase():S.g==='Частые'&&x.o?'Ордер '+x.t:x.t}</button>`).join('');
@@ -597,16 +623,23 @@ function draw(){const t=cur();S.id=t.id;const gs=groups();if(!gs.includes(S.g)||
  $('name').textContent=t.cp?'Жалоба: '+t.t.toLowerCase():t.o?'Ордер '+t.t:t.t;
  $('me').innerHTML=(t.cp||t.ct?'':fld('num','Номер документа'))+fld('date','Дата');
  $('flds').innerHTML=t.f.map(k=>fld(k,...FIELDS[k].filter((x,i)=>i!==1))).join('');
- const keep=t.cp||t.ct||['tech','soft','ustav','cancel','prol','plan','unpl'].includes(t.id)?[]:['Доказательства в документе перечислять не нужно. Храни запись не меньше 72 часов: она понадобится при обжаловании или истребовании (ПК 11.5, 11.6).'];
+ const keep=t.cp||t.ct||['tech','soft','ustav','cancel','prol','plan','unpl','own'].includes(t.id)?[]:['Доказательства в документе перечислять не нужно. Храни запись не меньше 72 часов: она понадобится при обжаловании или истребовании (ПК 11.5, 11.6).'];
  $('rules').innerHTML=[...t.w,...keep].map(x=>`<li>${esc(x)}</li>`).join('');
  const p=S.v;$('l-font').value=p.font||FONTS[0];$('l-size').value=p.size||'4';$('l-sw').value=p.sw||'200';$('cabn').textContent=p.me||'Личный кабинет';$('cabr').textContent=p.io?'И. о. Генерального прокурора':p.rank||'Выбери должность';$('cabi').textContent=(p.me||'?').trim()[0].toUpperCase();
- $('view').scrollTop=0;out()}
+ $('view').scrollTop=0;mine();out()}
 const save=()=>window.claude?.hot?.snapshot?.(()=>S),go=(id,g)=>{S.id=id;if(g)S.g=g;draw();save()};
 $('tabs').onclick=e=>{const b=e.target.closest('[data-g]');if(!b)return;const x=$('tabs').scrollLeft,g=b.dataset.g;go(inG(g)[0].id,g);$('tabs').scrollLeft=x;$('tabs').querySelector('[aria-selected=true]').focus()};
 $('docs').onclick=e=>{const b=e.target.closest('[data-id]');if(b){go(b.dataset.id);$('docs').querySelector('[aria-current=true]').focus()}};
 const main=document.querySelector('main');
 main.addEventListener('input',e=>{const d=e.target.dataset;if(d.m)S.v[d.m]=[...main.querySelectorAll(`[data-m="${d.m}"]:checked`)].map(x=>x.value).join('\n');else if(d.k)S.v[d.k]=e.target.value;else return;out();save()});
-main.addEventListener('click',e=>{const a=e.target.dataset?.a;if(!a)return;const l=(S.v.art||'').split(/[,\s]+/).filter(Boolean),i=l.indexOf(a);i<0?l.push(a):l.splice(i,1);S.v.art=$('f-art').value=l.join(', ');out();save()});
+// свои шаблоны: хранятся в этом браузере
+const OK=['ctype','cword','chead','cto','claw','cfact','cpts','cdue','cend'];let mem=[];
+const tpl=()=>{try{mem=JSON.parse(localStorage.getItem('mirror-tpl'))||[]}catch(e){}return mem},put=l=>{mem=l;try{localStorage.setItem('mirror-tpl',JSON.stringify(l))}catch(e){}};
+const mine=()=>{const l=tpl();$('mine').innerHTML=cur().cu?`<h3>Мои шаблоны</h3><div class="chips">${l.map((x,i)=>`<span><button type="button" data-load="${i}">${esc(x.n)}</button><button type="button" data-rm="${i}" aria-label="Удалить шаблон ${esc(x.n)}">×</button></span>`).join('')}<button type="button" id="keep">Сохранить этот шаблон</button></div><p>${l.length?'Нажми на шаблон, чтобы подставить его текст.':'Сохрани заготовку, чтобы не писать её заново.'} Хранится только в этом браузере.</p>`:''};
+$('mine').onclick=e=>{const b=e.target.closest('button');if(!b)return;const l=tpl(),d=b.dataset;
+ if(b.id==='keep'){const n=(S.v.chead||'').trim()||'Без названия',v=Object.fromEntries(OK.map(k=>[k,S.v[k]||''])),i=l.findIndex(x=>x.n===n);i<0?l.push({n,v}):l[i]={n,v};put(l);mine();$('keep').textContent='Сохранено';$('keep').focus()}
+ else if(d.load){Object.assign(S.v,l[d.load].v);draw();save()}
+ else if(d.rm){if(b.textContent==='×'){b.textContent='Удалить?';return}l.splice(d.rm,1);put(l);mine();$('keep').focus()}};
 // оформление
 $('l-font').innerHTML=FONTS.map(f=>`<option style="font-family:'${f}'">${f}</option>`).join('');
 const store=()=>ck.set(Object.fromEntries(PK.map(k=>[k,S.v[k]||''])));
@@ -620,9 +653,9 @@ $('pf').onsubmit=e=>{e.preventDefault();const r=pick();if(!r){$('p-r0').focus();
 $('p-del').onclick=()=>{ck.del();for(const k of PK)delete S.v[k];$('dlg').close();draw();save()};
 async function cp(s,b){const o=b.dataset.t||(b.dataset.t=b.textContent);try{await navigator.clipboard.writeText(s);b.textContent='Скопировано'}catch(e){document.querySelector('details').open=true;$('code').value=s;$('code').focus();$('code').select();b.textContent='Выделено, нажми Ctrl+C'}setTimeout(()=>b.textContent=o,1800)}
 $('copy').onclick=e=>cp(build(cur(),S.v),e.currentTarget);
-$('blank').onclick=e=>cp(build(cur(),Object.fromEntries(['rank','io','font','size','sw'].map(k=>[k,S.v[k]]))),e.currentTarget);
-$('clear').onclick=()=>{const v={};for(const k of [...PK,'date'])v[k]=S.v[k];v.hrs='72';S.v=v;draw();save()};
-const start=d=>{if(d&&d.v)S={g:'Частые',...d};const p=ck.get();if(p)for(const k of PK)if(p[k])S.v[k]=p[k];draw();if(!S.v.rank)cab()};
+$('blank').onclick=e=>cp(build(cur(),{...OWN,...Object.fromEntries(['rank','io','font','size','sw'].map(k=>[k,S.v[k]]))}),e.currentTarget);
+$('clear').onclick=()=>{const v={...OWN};for(const k of [...PK,'date'])v[k]=S.v[k];v.hrs='72';S.v=v;draw();save()};
+const start=d=>{if(d&&d.v)S={g:'Частые',...d,v:{...OWN,...d.v}};const p=ck.get();if(p)for(const k of PK)if(p[k])S.v[k]=p[k];draw();if(!S.v.rank)cab()};
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }
 </script>

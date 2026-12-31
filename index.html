@@ -25,7 +25,8 @@ header svg{position:absolute;right:max(22vw,0px);top:-14px;width:min(40vw,340px)
 #cab:hover{background:#2d151d}#cab i{flex:none;width:36px;height:36px;border-radius:50%;background:var(--acc);color:var(--on);display:grid;place-items:center;font:600 16px "Golos Text",sans-serif}
 #cab b{display:block;font-weight:600;line-height:1.2}#cab small{color:var(--mute);font-size:13px}
 h1{position:relative;margin:0;font:400 clamp(32px,4.6vw,54px)/1.08 Prata,Georgia,serif;max-width:12em}
-#tabs{position:relative;display:flex;gap:4px;margin-top:44px;margin-right:270px;overflow-x:auto;scrollbar-width:none}
+#tocab{position:relative;display:inline-block;margin-top:10px;color:#f3d9dc;text-underline-offset:4px}
+#tabs{position:relative;display:flex;gap:4px;margin-top:20px;margin-right:270px;overflow-x:auto;scrollbar-width:none}
 #tabs button{flex:none;padding:10px 14px;border:0;border-radius:12px 12px 0 0;color:#f3d9dc}
 #tabs button:hover{background:#ffffff14}
 #tabs [aria-selected=true],#tabs [aria-selected=true]:hover{background:var(--bg);color:var(--ink);font-weight:600}
@@ -45,6 +46,7 @@ h1{position:relative;margin:0;font:400 clamp(32px,4.6vw,54px)/1.08 Prata,Georgia
 <path d="M132 222q0-14 14-14h68q14 0 14 14Z" fill="#f0b9a0"/><path d="M112 222h136v14H112Z" fill="#d9957d"/><path d="M204 208h10q14 0 14 14h20v14h-34Z" fill="#a8604f" opacity=".6"/>
 </svg>
 <h1>Постановления прокуратуры Mirror</h1>
+<a id="tocab" href="cabinet.html">Дела прокуратуры</a>
 <button id="cab" aria-haspopup="dialog"><i id="cabi"></i><span><b id="cabn"></b><small id="cabr"></small></span></button>
 <div id="tabs" role="tablist" aria-label="Раздел"></div>
 </header>
@@ -655,7 +657,9 @@ async function cp(s,b){const o=b.dataset.t||(b.dataset.t=b.textContent);try{awai
 $('copy').onclick=e=>cp(build(cur(),S.v),e.currentTarget);
 $('blank').onclick=e=>cp(build(cur(),{...OWN,...Object.fromEntries(['rank','io','font','size','sw'].map(k=>[k,S.v[k]]))}),e.currentTarget);
 $('clear').onclick=()=>{const v={...OWN};for(const k of [...PK,'date'])v[k]=S.v[k];v.hrs='72';S.v=v;draw();save()};
-const start=d=>{if(d&&d.v)S={g:'Частые',...d,v:{...OWN,...d.v}};const p=ck.get();if(p)for(const k of PK)if(p[k])S.v[k]=p[k];draw();if(!S.v.rank)cab()};
+// данные дела из кабинета
+const fl=(()=>{try{const x=localStorage.getItem('mirror-fill');localStorage.removeItem('mirror-fill');return JSON.parse(x)}catch(e){}})();
+const start=d=>{if(d&&d.v)S={g:'Частые',...d,v:{...OWN,...d.v}};const p=ck.get();if(p)for(const k of PK)if(p[k])S.v[k]=p[k];const ft=fl&&T.find(t=>t.id===fl.id);if(ft){S.id=ft.id;S.g=ft.g;for(const k in fl.v)if(fl.v[k]||k==='io')S.v[k]=fl.v[k]}draw();if(!S.v.rank)cab()};
 if(window.claude?.hot?.ready)window.claude.hot.ready(start);else start(window.claude?.hot?.data);
 }
 </script>
